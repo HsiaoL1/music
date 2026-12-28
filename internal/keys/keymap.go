@@ -55,6 +55,40 @@ func IsBlack(r rune) bool {
 	return ok
 }
 
+var (
+	whiteIndexByOffset = map[int]int{}
+	blackAfterByOffset = map[int]int{}
+)
+
+func init() {
+	for i, r := range WhiteKeys {
+		if off, ok := whiteOffsets[r]; ok {
+			whiteIndexByOffset[off] = i
+		}
+	}
+	for i, r := range BlackAfter {
+		if off, ok := blackOffsets[r]; ok {
+			blackAfterByOffset[off] = i
+		}
+	}
+}
+
+// Locate 把相对基准音的半音偏移换算成键盘上的位置。
+//
+// 返回值：
+//   - whiteIndex：白键序号；若是黑键，则是它左侧紧邻的白键序号
+//   - black：是否为黑键
+//   - ok：偏移是否落在键盘可弹奏范围内
+func Locate(offset int) (whiteIndex int, black bool, ok bool) {
+	if i, found := whiteIndexByOffset[offset]; found {
+		return i, false, true
+	}
+	if i, found := blackAfterByOffset[offset]; found {
+		return i, true, true
+	}
+	return 0, false, false
+}
+
 // Parse 解析 Bubble Tea 的 msg.String()，返回音符按键与修饰键。
 //
 // 终端拿不到松键事件，所以时值由修饰键决定：
